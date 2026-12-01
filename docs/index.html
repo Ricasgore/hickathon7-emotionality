@@ -1,0 +1,206 @@
+<!doctype html>
+<!--
+  The present code is developed during a contest called « HI!CKATHON » organized at the
+  request of HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center
+  SPDX-License-Identifier: LGPL-3.0-or-later
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emotion Observatory</title>
+  <meta name="description" content="Where is parliamentary emotionality rising, beyond what the topic alone explains? An interactive observatory of 10 themes in five parliaments.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#hero" aria-label="Emotion Observatory, back to top">
+      <span class="brand-mark" aria-hidden="true"></span>Emotion Observatory
+    </a>
+    <span id="mock-badge" class="mock-badge" hidden title="Numbers are fake until the real results file is synced">MOCK DATA</span>
+    <div class="controls" role="group" aria-label="Global filters">
+      <label class="ctl">
+        <span class="ctl-label">Parliament</span>
+        <select id="ctl-parl" aria-label="Parliament filter"></select>
+      </label>
+      <div class="seg" role="group" aria-label="Measure shown">
+        <button type="button" id="ctl-raw" data-mode="raw" aria-pressed="false">Raw</button>
+        <button type="button" id="ctl-resid" data-mode="resid" aria-pressed="true">Beyond the topic</button>
+      </div>
+      <button type="button" id="ctl-pitch" class="btn-ghost" aria-label="Start pitch mode (keyboard shortcut P)">Pitch mode <kbd>P</kbd></button>
+    </div>
+  </div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#ranking">Ranking</a><a href="#heatmap">Heatmap</a><a href="#decomposition">Why it rises</a><a href="#countries">Countries</a><a href="#explorer">Theme explorer</a><a href="#robustness">Robust?</a><a href="#method">Method</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- 1. HERO -->
+  <section id="hero" class="hero" data-view="hero" aria-labelledby="hero-title">
+    <div class="hero-text">
+      <p class="eyebrow">Hi!ckathon #7 · AI &amp; Democracy · Topic 1</p>
+      <h1 id="hero-title">Where is parliamentary emotionality rising, <em>beyond what the topic alone explains?</em></h1>
+      <div class="hero-number" aria-live="polite">
+        <span class="counter" id="hero-counter">–</span>
+        <span class="counter-of" id="hero-counter-of"></span>
+      </div>
+      <p class="hero-headline" id="hero-headline"></p>
+      <p class="hero-claim">Same topic, same parliament, same kind of speech: <strong>still hotter</strong> every decade.</p>
+      <p class="scope" id="hero-scope"></p>
+    </div>
+    <figure class="hero-thermo">
+      <figcaption class="thermo-cap" id="thermo-cap">Within-topic trend per theme</figcaption>
+      <div id="thermo-chart" class="chart" role="img" aria-describedby="thermo-alt"></div>
+      <p class="sr-only" id="thermo-alt"></p>
+    </figure>
+  </section>
+
+  <!-- 2. RANKING RACE -->
+  <section id="ranking" class="panel" data-view="ranking" aria-labelledby="ranking-title">
+    <p class="kicker">1 · The ranking</p>
+    <h2 id="ranking-title">Which themes heat up beyond the topic?</h2>
+    <p class="howto"><strong>How to read:</strong> each bar is a theme's change in emotionality per decade, net of the theme's usual level in each parliament and of the form of speeches; whiskers are 95% confidence intervals. <span class="key-hot">Orange</span> = significantly rising, grey = not significant. Change the parliament to watch the race re-rank.</p>
+    <div id="ranking-chart" class="chart chart-ranking" aria-describedby="ranking-alt"></div>
+    <p class="sr-only" id="ranking-alt"></p>
+  </section>
+
+  <!-- 3. HEATMAP -->
+  <section id="heatmap" class="panel" data-view="heatmap" aria-labelledby="heatmap-title">
+    <p class="kicker">2 · Theme × year</p>
+    <h2 id="heatmap-title">Removing the topic's usual level reveals the drift</h2>
+    <p class="howto" id="heatmap-howto"></p>
+    <div class="chart-toolbar">
+      <div class="seg" role="group" aria-label="Heatmap measure">
+        <button type="button" data-mode="raw" aria-pressed="false">Raw</button>
+        <button type="button" data-mode="resid" aria-pressed="true">Beyond the topic</button>
+      </div>
+      <div class="player">
+        <button type="button" id="heat-play" class="btn-play" aria-label="Play the years one by one">▶ Play</button>
+        <label class="slider">
+          <span class="ctl-label">Up to</span>
+          <input type="range" id="heat-year" min="0" max="1" step="1" value="1" aria-label="Show years up to">
+          <output id="heat-year-out"></output>
+        </label>
+      </div>
+    </div>
+    <div id="heatmap-chart" class="chart" role="img" aria-describedby="heatmap-alt"></div>
+    <div id="heatmap-legend" class="legend-bar" aria-hidden="true"></div>
+    <p class="sr-only" id="heatmap-alt"></p>
+  </section>
+
+  <!-- 4. DECOMPOSITION -->
+  <section id="decomposition" class="panel" data-view="decomposition" aria-labelledby="decomp-title">
+    <p class="kicker">3 · Why does it rise?</p>
+    <h2 id="decomp-title">The same topics get hotter, not more time on hot topics</h2>
+    <p class="howto"><strong>How to read:</strong> the change in mean emotionality between the first and last five years of each parliament, split exactly into <span class="key-hot">within-topic</span> (the same themes getting hotter) and <span class="key-comp">composition</span> (more time spent on hot themes). Units: within-parliament SD.</p>
+    <p class="caption-big" id="decomp-caption" aria-live="polite"></p>
+    <div id="decomp-chart" class="chart" aria-describedby="decomp-alt"></div>
+    <p class="sr-only" id="decomp-alt"></p>
+  </section>
+
+  <!-- 5. INTERNATIONAL -->
+  <section id="countries" class="panel" data-view="countries" aria-labelledby="countries-title">
+    <p class="kicker">4 · International comparison</p>
+    <h2 id="countries-title">One theme, five chambers</h2>
+    <div class="chart-toolbar">
+      <label class="ctl"><span class="ctl-label">Theme</span><select class="theme-select" aria-label="Theme for the country comparison"></select></label>
+    </div>
+    <p class="howto"><strong>How to read:</strong> each tile is a chamber, coloured by the selected theme's within-topic trend (SD per decade). Click a tile to filter the whole page. Right: the theme's yearly emotionality in each chamber.</p>
+    <div class="two-col">
+      <div id="tiles-chart" class="chart" aria-describedby="tiles-alt"></div>
+      <div id="multiples-chart" class="chart" role="img" aria-describedby="multiples-alt"></div>
+    </div>
+    <p class="sr-only" id="tiles-alt"></p>
+    <p class="sr-only" id="multiples-alt"></p>
+  </section>
+
+  <!-- 6. THEME EXPLORER -->
+  <section id="explorer" class="panel" data-view="explorer" aria-labelledby="explorer-title">
+    <p class="kicker">5 · Theme explorer</p>
+    <h2 id="explorer-title">Explore a theme</h2>
+    <div class="chart-toolbar">
+      <label class="ctl"><span class="ctl-label">Theme</span><select class="theme-select" aria-label="Theme to explore"></select></label>
+    </div>
+    <div class="two-col">
+      <div>
+        <h3 class="h3" id="explorer-slopes-title">Trend per parliament</h3>
+        <p class="howto small">Dot = within-topic trend, whisker = 95% CI, SD per decade.</p>
+        <div id="explorer-slopes" class="chart" role="img" aria-describedby="explorer-alt"></div>
+      </div>
+      <div>
+        <h3 class="h3" id="explorer-series-title">Raw vs beyond the topic, by year</h3>
+        <p class="howto small">Yearly mean emotionality (SD) in the selected parliament scope.</p>
+        <div id="explorer-series" class="chart" role="img" aria-describedby="explorer-alt"></div>
+      </div>
+    </div>
+    <h3 class="h3">The vocabulary that defines the theme</h3>
+    <div id="explorer-terms" class="terms"></div>
+    <p class="sr-only" id="explorer-alt"></p>
+  </section>
+
+  <!-- 7. ROBUSTNESS -->
+  <section id="robustness" class="panel" data-view="robustness" aria-labelledby="robust-title">
+    <p class="kicker">6 · Is it robust?</p>
+    <h2 id="robust-title">Robustness checks</h2>
+    <div class="chart-toolbar">
+      <label class="ctl"><span class="ctl-label">Theme</span><select class="theme-select" aria-label="Theme for the robustness checks"></select></label>
+    </div>
+    <p class="howto"><strong>How to read:</strong> the same trend re-estimated under alternative choices (dot = estimate, whisker = 95% CI, SD per decade). The dashed line is the main estimate. If the finding is real, estimates stay on the same side of zero, and the placebo with shuffled years collapses to zero.</p>
+    <div id="robust-chart" class="chart" role="img" aria-describedby="robust-alt"></div>
+    <p class="sr-only" id="robust-alt"></p>
+  </section>
+
+  <!-- 8. METHOD, FAIRNESS, USE CASE -->
+  <section id="method" class="panel" data-view="method" aria-labelledby="method-title">
+    <p class="kicker">7 · Method in five cards</p>
+    <h2 id="method-title">How we separate the theme from the trend</h2>
+    <div class="cards" id="method-cards"></div>
+    <h3 class="h3" id="fairness-title">Fairness &amp; limits</h3>
+    <p class="howto">Emotion is scored with a word lexicon, so its reach differs by language. We report, per parliament, how much text the lexicon covers and how well themes are recognised; every effect is measured <em>within</em> a parliament so levels are never compared across languages.</p>
+    <div id="fairness-table" class="table-wrap"></div>
+    <ul class="limits" id="limits"></ul>
+  </section>
+
+  <section id="usecase" class="panel usecase" data-view="usecase" aria-labelledby="usecase-title">
+    <p class="kicker">Use case</p>
+    <h2 id="usecase-title">A public observatory of parliamentary emotion</h2>
+    <p class="usecase-lead">For <strong>journalists</strong>, <strong>citizens</strong> and <strong>parliamentary services</strong>: see which debates are heating up, in which chamber, and whether it is the topic itself or the way it is now debated.</p>
+    <p class="usecase-take" id="usecase-take"></p>
+    <ul class="usecase-list">
+      <li><strong>Frugal:</strong> <span id="usecase-frugal"></span></li>
+      <li><strong>Transparent:</strong> every number on this page is read from one aggregated results file; no speech text and no individual is shown.</li>
+      <li><strong>Reproducible:</strong> one command re-runs the whole analysis on any new sample.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>The present code is developed during a contest called « HI!CKATHON » organized at the request of HEC Paris and Institut Polytechnique de Paris, in the context of the Hi ! PARIS Center.</p>
+  <p>Code licensed under <a href="https://www.gnu.org/licenses/lgpl-3.0.html">LGPL v3</a> · <a href="https://github.com/Ricasgore/hickathon7-emotionality">Source code on GitHub</a> · <span id="footer-meta"></span></p>
+  <p class="small">Aggregates only: theme × parliament × year cells with at least 30 speeches, model coefficients and decomposition shares. No speech text, no speaker identity. No pre-trained model, no external data.</p>
+</footer>
+
+<!-- Pitch mode chrome -->
+<div id="pitch-ui" class="pitch-ui" hidden>
+  <div class="pitch-progress" aria-hidden="true"><span id="pitch-bar"></span></div>
+  <div class="pitch-nav">
+    <button type="button" id="pitch-prev" aria-label="Previous scene">←</button>
+    <span id="pitch-count" aria-live="polite"></span>
+    <button type="button" id="pitch-next" aria-label="Next scene">→</button>
+    <button type="button" id="pitch-exit" aria-label="Exit pitch mode">Esc</button>
+  </div>
+</div>
+<div id="pitch-caption" class="pitch-caption" hidden aria-live="polite"></div>
+
+<div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+<noscript><p class="na">This observatory needs JavaScript to draw its charts.</p></noscript>
+</body>
+</html>

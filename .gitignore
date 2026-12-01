@@ -1,0 +1,29 @@
+# Contest data is never redistributed (rules, art. 7 bis)
+/data/
+*.csv
+*.xlsx
+*.parquet
+# Built from the organisers' theme dictionary: not redistributed
+src/emo/topic_seeds.json
+# Caches, models trained on the data, small check runs
+results/cache/
+results/results_n*.json
+results/results_input.json
+results/runtime_10k.json
+results/figures/n*/
+results/figures/demo/
+results/figures/input/
+*.joblib
+# Environments and tooling
+.venv/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.env
+# LaTeX build files
+*.aux
+*.log
+*.out
